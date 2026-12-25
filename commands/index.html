@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>heavenly · commands</title>
+<meta name="description" content="every command in heavenly's twitch chat">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=EB+Garamond:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/pages.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>commands</h1>
+    <nav><a href="/commands/" aria-current="page">commands</a><a href="/badges/">sub badges</a><a href="https://www.twitch.tv/obsessing">my twitch</a></nav>
+    <p class="sub">type these in my chat. tap one to copy it ♡</p>
+  </header>
+  <div id="list"><p style="text-align:center">loading ♡</p></div>
+  <p class="foot"><a href="/">back to obsessing.lol</a><img src="/bunny.jpg" alt="bunny holding a pink flower"></p>
+</main>
+<div id="toast" role="status"></div>
+<script>
+const FEED='https://obsess-twitch.wellheavenly-5bd.workers.dev/public.json';
+const el=(t,p,...k)=>{const e=Object.assign(document.createElement(t),p||{});e.append(...k);return e};
+const list=document.getElementById('list');let tt;
+const toast=s=>{const t=document.getElementById('toast');t.textContent=s;t.className='on';clearTimeout(tt);tt=setTimeout(()=>t.className='',1500)};
+const oops=()=>list.replaceChildren(el('p',{style:'text-align:center',textContent:"this isn't loading right now, try again in a minute"}));
+const GROUPS=[
+ ['my links','!socials !discord !dc !twitter !x !tiktok !tt !instagram !insta !ig insta !alttwitch !books !throne !donate !ca !cashapp'],
+ ['about me','!name !birthday !blinky !duo !best !worst'],
+ ['valorant','!rank !record !riot ns nt !clips !clips4k !throwing !sage !diamond'],
+ ['the stream','!followers !subscribers !raid ads'],
+ ['say hi','hello hey hi !lurk'],
+];
+const LIVE={'!rank':'my valorant rank right now','!record':'my wins and losses from the last 24 hours','!followers':'how many followers i have','!subscribers':'how many subs i have'};
+const BUILT={'!uptime':"how long i've been live",'!title':'the stream title','!game':"what i'm playing",'!followage':"how long you've followed me",'!accountage':'how old your twitch account is','!watchtime':"how long you've watched",'!points':'your points and your rank','!top':'the 5 people with the most points','!givepoints':'share your points, like !givepoints name 100','!quote':'a random quote','!clip':'clips the last few seconds','!join':'join the queue when it is open','!queue':'see the queue','!enter':'enter a giveaway','!vanish':'clears your own messages','!commands':'sends the link to this page'};
+const URLS=/(?:https?:\/\/|www\.|twitch\.tv\/)[^\s]+/g;
+const norm=u=>u.replace(/^https?:\/\//,'').replace(/^www\./,'').replace(/\?.*$/,'').replace(/\/$/,'').toLowerCase();
+function rich(t){const out=[];let i=0,c=0;const many=(t.match(/\/clip\//g)||[]).length>1;
+  for(const m of t.matchAll(URLS)){out.push(t.slice(i,m.index));const u=m[0];const clip=u.includes('/clip/');
+    out.push(el('a',{href:/^https?:/.test(u)?u:'https://'+u,target:'_blank',rel:'noopener',textContent:clip?(many?'clip '+(++c):'watch the clip'):u.replace(/^https?:\/\//,'').replace(/^www\./,'')}));i=m.index+u.length}
+  out.push(t.slice(i));return out}
+function row(names,text){return el('div',{},el('dt',{},...names.map(n=>el('button',{type:'button',title:'copy '+n,textContent:n,onclick:()=>navigator.clipboard.writeText(n).then(()=>toast('copied '+n),()=>{})}))),el('dd',{},...rich(text)))}
+function draw(d){
+  const by=Object.fromEntries(d.commands.map(c=>[c.n,c]));
+  const root=c=>{let k=0;while(c.a&&by[c.a]&&k++<5)c=by[c.a];return c};
+  const rows=new Map();
+  for(const c of d.commands){const r=root(c),u=r.t.match(URLS)||[],cash=r.t.match(/\$[a-z]\w+/i);
+    const key=u.length===1?norm(u[0]):cash?cash[0]:r.t||r.n;
+    const x=rows.get(key)||{names:[],text:''};x.names.push(c.n);const t=r.t||LIVE[r.n]||'looks it up live';if(t.length>x.text.length)x.text=t;rows.set(key,x)}
+  const left=new Set(rows.values()),out=[];
+  const add=(h,rs)=>{if(rs.length)out.push(el('h2',{textContent:h}),el('dl',{},...rs))};
+  for(const [h,ns] of GROUPS){const rs=[];for(const n of ns.split(' '))for(const x of left)if(x.names.includes(n)){left.delete(x);rs.push(row(x.names,x.text))}add(h,rs)}
+  add('more',[...left].map(x=>row(x.names,x.text)));
+  add('for everyone in chat',Object.keys(BUILT).filter(n=>d.built.includes(n)&&!by[n]).map(n=>row(n==='!top'&&d.built.includes('!leaderboard')?['!top','!leaderboard']:[n],BUILT[n])));
+  list.replaceChildren(...out)}
+fetch(FEED).then(r=>r.ok?r.json():Promise.reject()).then(draw).catch(oops);
+</script>
+</body>
+</html>
