@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>heavenly · sub badges</title>
-<meta name="description" content="heavenly's twitch sub badges, free to use">
+<meta name="description" content="heavenly's twitch sub badges">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=EB+Garamond:wght@400;500&display=swap" rel="stylesheet">
@@ -15,7 +15,7 @@
   <header>
     <h1>sub badges</h1>
     <nav><a href="/commands/">commands</a><a href="/badges/" aria-current="page">sub badges</a><a href="https://www.twitch.tv/obsessing">my twitch</a></nav>
-    <p class="sub">my twitch sub badges, free for anyone to use ♡</p>
+    <p class="sub">sub to me and one of these goes next to your name. it changes the longer you stay ♡</p>
   </header>
   <div id="list"><p style="text-align:center">loading ♡</p></div>
   <p class="foot"><a href="/">back to obsessing.lol</a><img src="/bunny.jpg" alt="bunny holding a pink flower"></p>
@@ -27,12 +27,10 @@ const el=(t,p,...k)=>{const e=Object.assign(document.createElement(t),p||{});e.a
 const list=document.getElementById('list');let tt;
 const toast=s=>{const t=document.getElementById('toast');t.textContent=s;t.className='on';clearTimeout(tt);tt=setTimeout(()=>t.className='',1500)};
 const oops=()=>list.replaceChildren(el('p',{style:'text-align:center',textContent:"this isn't loading right now, try again in a minute"}));
-const TIERS=['tier 1','tier 2','tier 3'];
-const when=n=>n===0?'new sub':n<12?n+' months':n%12?n+' months':n===12?'1 year':n/12+' years';
-async function save(b,name){try{const r=await fetch(b.l);if(!r.ok)throw 0;const u=URL.createObjectURL(await r.blob());el('a',{href:u,download:name+'.png'}).click();setTimeout(()=>URL.revokeObjectURL(u),5000);toast('saved ♡')}catch{window.open(b.l,'_blank','noopener')}}
-function draw(d){if(!d.badges.length)return oops();
-  const g=[[],[],[]];for(const b of d.badges){const id=+b.id,t=id>=3000?2:id>=2000?1:0;g[t].push({...b,m:id-(t?(t+1)*1000:0)})}
-  list.replaceChildren(...g.flatMap((l,t)=>l.length?[el('h2',{textContent:TIERS[t]}),el('div',{className:'grid'},...l.sort((a,b)=>a.m-b.m).map(b=>el('div',{className:'badge'},el('img',{src:b.l,alt:when(b.m)+' badge, '+TIERS[t],width:72,height:72,loading:'lazy'}),el('p',{textContent:when(b.m)}),el('button',{type:'button',textContent:'save',onclick:()=>save(b,'obsessing '+TIERS[t]+' '+when(b.m))}))))]:[]))}
+const when=n=>n===0?'new sub':n<12||n%12?n+' months':n===12?'1 year':n/12+' years';
+function draw(d){const l=d.badges.filter(b=>+b.id<1000).sort((a,b)=>a.id-b.id);if(!l.length)return oops();
+  list.replaceChildren(el('div',{className:'grid'},...l.map(b=>el('div',{className:'badge'},el('img',{src:b.l,alt:when(+b.id)+' badge',width:72,height:72}),el('p',{textContent:when(+b.id)})))),
+    el('p',{className:'sub',style:'text-align:center;margin-top:26px'},el('a',{href:'https://www.twitch.tv/subs/obsessing',textContent:'sub to me on twitch'})))}
 fetch(FEED).then(r=>r.ok?r.json():Promise.reject()).then(draw).catch(oops);
 </script>
 </body>

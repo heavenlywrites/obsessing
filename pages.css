@@ -21,7 +21,6 @@ dd { overflow-wrap:anywhere; }
 .badge { background:var(--wash); border:1px solid var(--pink); border-radius:16px; padding:20px 10px 14px; text-align:center; }
 .badge img { width:72px; height:72px; display:block; margin:0 auto 10px; }
 .badge p { line-height:1.3; }
-.badge button { margin-top:6px; text-decoration:underline; text-decoration-color:var(--script); text-underline-offset:3px; padding:4px 8px; }
 .foot { text-align:center; margin-top:44px; }
 .foot img { width:48px; display:block; margin:16px auto 0; }
 #toast { position:fixed; left:50%; bottom:24px; transform:translateX(-50%); background:var(--ink); color:#fff; border-radius:12px; padding:6px 16px; opacity:0; transition:opacity .2s; pointer-events:none; white-space:nowrap; }
