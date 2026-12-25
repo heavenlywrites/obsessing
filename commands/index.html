@@ -36,7 +36,8 @@ const GROUPS=[
  ['say hi','hello hey hi !lurk'],
 ];
 const LIVE={'!rank':'my valorant rank right now','!record':'my wins and losses from the last 24 hours','!followers':'how many followers i have','!subscribers':'how many subs i have'};
-const BUILT={'!uptime':"how long i've been live",'!title':'the stream title','!game':"what i'm playing",'!followage':"how long you've followed me",'!accountage':'how old your twitch account is','!watchtime':"how long you've watched",'!points':'your points and your rank','!top':'the 5 people with the most points','!givepoints':'share your points, like !givepoints name 100','!quote':'a random quote','!clip':'clips the last few seconds','!join':'join the queue when it is open','!queue':'see the queue','!enter':'enter a giveaway','!vanish':'clears your own messages','!commands':'sends the link to this page'};
+const BUILT={'!uptime':"how long i've been live",'!title':'the stream title','!game':"what i'm playing",'!followage':"how long you've followed me",'!accountage':'how old your twitch account is','!watchtime':"how long you've watched",'!points':'your points and your rank','!top':'the 5 people with the most points','!givepoints':'share your points, like !givepoints name 100','!quote':'a random quote','!clip':'clips the last few seconds','!join':'join the raffle or the queue when one is open','!queue':'see the queue','!enter':'enter a giveaway','!vanish':'clears your own messages','!commands':'sends the link to this page'};
+const GAMES={'!slots':'spin with your points, like !slots 500','!roulette':'win or lose your points, like !roulette 500','!duel':'fight someone for points, like !duel name 500','!accept':'say yes to a duel','!deny':'say no to a duel','!8ball':'ask me anything, like !8ball am i cute'};
 const URLS=/(?:https?:\/\/|www\.|twitch\.tv\/)[^\s]+/g;
 const norm=u=>u.replace(/^https?:\/\//,'').replace(/^www\./,'').replace(/\?.*$/,'').replace(/\/$/,'').toLowerCase();
 function rich(t){const out=[];let i=0,c=0;const many=(t.match(/\/clip\//g)||[]).length>1;
@@ -55,6 +56,7 @@ function draw(d){
   const add=(h,rs)=>{if(rs.length)out.push(el('h2',{textContent:h}),el('dl',{},...rs))};
   for(const [h,ns] of GROUPS){const rs=[];for(const n of ns.split(' '))for(const x of left)if(x.names.includes(n)){left.delete(x);rs.push(row(x.names,x.text))}add(h,rs)}
   add('more',[...left].map(x=>row(x.names,x.text)));
+  add('games',Object.keys(GAMES).filter(n=>d.built.includes(n)&&!by[n]).map(n=>row([n],GAMES[n])));
   add('for everyone in chat',Object.keys(BUILT).filter(n=>d.built.includes(n)&&!by[n]).map(n=>row(n==='!top'&&d.built.includes('!leaderboard')?['!top','!leaderboard']:[n],BUILT[n])));
   list.replaceChildren(...out)}
 fetch(FEED).then(r=>r.ok?r.json():Promise.reject()).then(draw).catch(oops);
